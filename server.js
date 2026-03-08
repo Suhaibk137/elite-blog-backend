@@ -34,6 +34,31 @@ app.get('/api/health', (req, res) => {
     });
 });
 
+// Debug endpoint - test database connection
+app.get('/api/debug/connect', async (req, res) => {
+    try {
+        const db = require('./config/database');
+        const connection = await db.getConnection();
+        await connection.ping();
+        connection.release();
+        res.json({
+            status: 'ok',
+            message: 'Database connection successful!',
+            host: process.env.MYSQL_HOST,
+            database: process.env.MYSQL_DATABASE,
+            user: process.env.MYSQL_USER
+        });
+    } catch (error) {
+        console.error('DB Connection Error:', error);
+        res.status(500).json({
+            status: 'error',
+            message: error.message,
+            code: error.code,
+            errno: error.errno
+        });
+    }
+});
+
 // Debug endpoint - show database tables
 app.get('/api/debug/tables', async (req, res) => {
     try {
@@ -48,6 +73,7 @@ app.get('/api/debug/tables', async (req, res) => {
         });
     } catch (error) {
         res.status(500).json({
+            status: 'error',
             error: error.message,
             code: error.code
         });
