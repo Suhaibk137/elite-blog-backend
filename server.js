@@ -7,7 +7,12 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors({
-    origin: ['http://localhost:3000', 'http://localhost'],
+    origin: [
+        'http://localhost:3000',
+        'http://localhost',
+        'https://digitalportfolio.live',
+        'https://www.digitalportfolio.live'
+    ],
     credentials: true
 }));
 
