@@ -34,6 +34,26 @@ app.get('/api/health', (req, res) => {
     });
 });
 
+// Debug endpoint - show database tables
+app.get('/api/debug/tables', async (req, res) => {
+    try {
+        const db = require('./config/database');
+        const [tables] = await db.query(`SHOW TABLES`);
+        const tableNames = tables.map(t => Object.values(t)[0]);
+        res.json({
+            status: 'ok',
+            database: process.env.MYSQL_DATABASE,
+            tables: tableNames,
+            tableCount: tableNames.length
+        });
+    } catch (error) {
+        res.status(500).json({
+            error: error.message,
+            code: error.code
+        });
+    }
+});
+
 // Routes
 app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/agent', require('./routes/agent'));
