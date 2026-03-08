@@ -20,6 +20,20 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Health check endpoint (no database needed)
+app.get('/api/health', (req, res) => {
+    res.json({
+        status: 'ok',
+        message: 'Backend is running',
+        environment: {
+            mysql_host: process.env.MYSQL_HOST,
+            mysql_db: process.env.MYSQL_DATABASE,
+            mysql_user: process.env.MYSQL_USER,
+            mysql_password: process.env.MYSQL_PASSWORD ? '***' : 'NOT SET'
+        }
+    });
+});
+
 // Routes
 app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/agent', require('./routes/agent'));
